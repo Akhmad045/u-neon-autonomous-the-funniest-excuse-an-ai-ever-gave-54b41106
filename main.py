@@ -43,6 +43,9 @@ def gate(text: str) -> list:
     if any(0x200B <= ord(ch) <= 0x200F or ord(ch) in (0xFEFF, 0x2060)
            for ch in text):
         problems.append("invisible format characters are not allowed")
+    # A non-breaking space is whitespace padding in disguise.
+    if "\u00a0" in text:
+        problems.append("non-breaking space is not allowed")
     return problems
 
 
@@ -79,6 +82,7 @@ def self_test() -> int:
         ("two\nlines", False), (" padded ", False),
         ("tab\there", False), ("bell\x07", False),
         ("zero\u200bwidth", False), ("\u200b", False),
+        ("non\u00a0breaking", False),
         ("x", True), ("y" * 240, True),
     ]
     for probe, should_pass in probes:
